@@ -1,0 +1,74 @@
+name: dbt Slim CI
+
+# Runs the dbt task of Orchestra pipeline dbt_quickstart, so state comes from that task's latest_production.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+    paths:
+      - synthetic_marketing/dbt/**
+  push:
+    branches: [main]
+    paths:
+      - synthetic_marketing/dbt/**
+  workflow_dispatch:
+
+env:
+  PIPELINE_ID: 4ceb7578-0fca-4334-a59a-a4fd525320ba
+
+jobs:
+  dbt-slim-ci:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    # A new push cancels the PR's older check; cancel_on_exit stops its Orchestra run too.
+    concurrency:
+      group: dbt-slim-ci-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: orchestra-hq/run-pipeline@v1.7.0
+        with:
+          api_key: ${{ secrets.ORCHESTRA_API_KEY }}
+          pipeline_id: ${{ env.PIPELINE_ID }}
+          poll_interval: 20
+          cancel_on_exit: true
+          run_inputs: |
+            {
+              "dbt_command": "build -s state:modified+ --exclude tag:data_quality --defer --favor-state --state latest_production --target ci",
+              "dbt_branch": "${{ github.head_ref }}",
+              "dbt_ci_schema_suffix": "${{ github.event.pull_request.number }}"
+            }
+
+  dbt-deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: orchestra-hq/run-pipeline@v1.7.0
+        with:
+          api_key: ${{ secrets.ORCHESTRA_API_KEY }}
+          pipeline_id: ${{ env.PIPELINE_ID }}
+          poll_interval: 20
+          run_inputs: |
+            {
+              "dbt_command": "build -s state:modified+ --exclude tag:data_quality --defer --state latest_production --target prod",
+              "dbt_branch": "main"
+            }
+
+  drop-ci-schema:
+    # Forks cannot read repository secrets
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: orchestra-hq/run-pipeline@v1.7.0
+        with:
+          api_key: ${{ secrets.ORCHESTRA_API_KEY }}
+          pipeline_id: ${{ env.PIPELINE_ID }}
+          poll_interval: 20
+          run_inputs: |
+            {
+              "dbt_command": "run-operation drop_ci_schema --target ci",
+              "dbt_branch": "main",
+              "dbt_ci_schema_suffix": "${{ github.event.pull_request.number }}"
+            }
