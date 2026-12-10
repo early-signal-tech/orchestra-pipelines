@@ -68,7 +68,7 @@ jobs:
           poll_interval: 20
           run_inputs: |
             {
-              "dbt_command": "run-operation drop_ci_schema --target ci",
+              "dbt_command": "run-operation drop_ci_schema --target prod",
               "dbt_branch": "main",
               "dbt_ci_schema_suffix": "${{ github.event.pull_request.number }}"
             }
