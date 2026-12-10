@@ -23,6 +23,10 @@ final as (
         -- Spend metrics
         c.daily_budget,
         c.spend,
+        case
+            when c.daily_budget > 0 then c.spend / c.daily_budget
+            else 0
+        end as budget_utilization,
 
         -- Impression & Click metrics
         c.impressions,

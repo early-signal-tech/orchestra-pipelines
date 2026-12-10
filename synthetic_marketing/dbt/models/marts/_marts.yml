@@ -35,6 +35,8 @@ models:
         description: Daily budget allocated for the campaign in dollars
       - name: spend
         description: Actual amount spent on the campaign in dollars
+      - name: budget_utilization
+        description: Share of the daily budget spent (spend / daily_budget), 0 when there is no budget
 
       # Impression & Click metrics
       - name: impressions
