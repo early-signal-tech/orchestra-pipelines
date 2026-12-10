@@ -1,10 +1,21 @@
 version: v1
 name: Early Signal - dbt Quickstart
 # dbt Core quickstart built from Claude Code; no schedule.
+# Slim CI passes these from .github/workflows/dbt-slim-ci.yml; a manual run keeps the full prod build.
+inputs:
+  dbt_branch:
+    type: string
+    default: main
+  dbt_command:
+    type: string
+    default: build --exclude tag:data_quality --target prod
+  dbt_ci_schema_suffix:
+    type: string
+    optional: true
 configuration:
   concurrency:
-    max_active: 1
-    on_limit: SKIP
+    max_active: 5
+    on_limit: QUEUE
 alerts:
 - name: On Failure
   statuses: [FAILED]
@@ -23,8 +34,9 @@ pipeline:
         connection: early_signal___dbt___synthetic_marketing_data_06486
         depends_on: []
         parameters:
-          branch: main
-          commands: dbt build --exclude tag:data_quality
+          branch: ${{ inputs.dbt_branch }}
+          commands: dbt ${{ inputs.dbt_command }}
+          environment_variables: '{"DBT_CI_SCHEMA_SUFFIX": "${{ inputs.dbt_ci_schema_suffix }}"}'
           package_manager: PIP
           project_dir: synthetic_marketing/dbt
           python_version: '3.12'
