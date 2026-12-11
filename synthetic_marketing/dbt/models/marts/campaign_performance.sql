@@ -23,7 +23,7 @@ final as (
         -- Spend metrics
         c.daily_budget,
         c.spend,
-        c.spend / nullif(c.daily_budget, 0) as budget_utilization,
+        c.spend / nullif(c.daily_budget_usd, 0) as budget_utilization,
 
         -- Impression & Click metrics
         c.impressions,

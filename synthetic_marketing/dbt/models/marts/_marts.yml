@@ -36,7 +36,7 @@ models:
       - name: spend
         description: Actual amount spent on the campaign in dollars
       - name: budget_utilization
-        description: Share of the daily budget spent (spend / daily_budget); null when daily_budget is 0
+        description: Share of the daily budget spent (spend / daily_budget_usd); null when daily_budget_usd is 0
 
       # Impression & Click metrics
       - name: impressions
