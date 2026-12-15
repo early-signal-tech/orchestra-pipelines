@@ -64,7 +64,9 @@ final as (
         case
             when c.clicks > 0 then (s.total_sessions::float / c.clicks::float)
             else 0
-        end as click_to_session_rate
+        end as click_to_session_rate,
+
+        c.spend / nullif(c.daily_budget, 0) as budget_utilization
 
     from campaigns c
     left join session_metrics s

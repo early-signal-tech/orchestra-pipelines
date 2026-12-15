@@ -13,7 +13,7 @@ models:
       - Advertising metrics (spend, impressions, clicks, CTR, CPC)
       - Session metrics (sessions, users, engagement, device breakdown)
       - Conversion metrics (conversions, revenue, AOV)
-      - Calculated KPIs (conversion rate, ROAS, CPA, click-to-session rate)
+      - Calculated KPIs (conversion rate, ROAS, CPA, click-to-session rate, budget utilization)
     columns:
       - name: campaign_id
         description: Unique identifier for the campaign
@@ -81,6 +81,10 @@ models:
         description: Cost per acquisition - spend divided by conversions
       - name: click_to_session_rate
         description: Rate of clicks that resulted in sessions
+      - name: budget_utilization
+        description: |
+          Share of the daily budget actually spent (spend / daily_budget).
+          Null when daily_budget is 0 or null. Can exceed 1 when spend overruns budget.
 
   - name: user_journey
     description: |
