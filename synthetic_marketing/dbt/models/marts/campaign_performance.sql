@@ -66,7 +66,7 @@ final as (
             else 0
         end as click_to_session_rate,
 
-        c.spend / nullif(c.daily_budget, 0) as budget_utilization
+        c.spend / nullif(c.daily_budget_usd, 0) as budget_utilization
 
     from campaigns c
     left join session_metrics s
